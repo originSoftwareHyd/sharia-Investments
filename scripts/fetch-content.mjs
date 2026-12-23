@@ -13,8 +13,30 @@ const root = path.resolve(fileURLToPath(new URL('..', import.meta.url)))
 const outFile = path.join(root, 'src/data/generated/content.json')
 const allowStale = process.argv.includes('--allow-stale')
 
+const describe = (error) => {
+  const cause = error?.cause
+  return [error?.message, cause?.code, cause?.message].filter(Boolean).join(' — ')
+}
+
+/** fetch with retries: the feed's server can be briefly unreachable (e.g. while it redeploys). */
+async function fetchWithRetry(url, attempts = 4) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await fetch(url, {
+        headers: { Accept: 'application/json', 'User-Agent': 'shariah-investments-build' },
+        signal: AbortSignal.timeout(30000),
+      })
+    } catch (error) {
+      if (attempt >= attempts) throw new Error(`${url}: ${describe(error)}`)
+      const wait = attempt * 10
+      console.warn(`[content] ${url} failed (${describe(error)}); retrying in ${wait}s…`)
+      await new Promise((resolve) => setTimeout(resolve, wait * 1000))
+    }
+  }
+}
+
 async function getItems(name) {
-  const res = await fetch(`${FEED}/${name}/`, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(20000) })
+  const res = await fetchWithRetry(`${FEED}/${name}/`)
   if (!res.ok) throw new Error(`${FEED}/${name}/ returned HTTP ${res.status}`)
   const body = await res.json()
   if (!Array.isArray(body?.items)) throw new Error(`${FEED}/${name}/ did not return { items: [...] }`)
