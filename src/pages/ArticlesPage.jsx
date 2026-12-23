@@ -16,7 +16,7 @@ export function ArticlesPage() {
     <section className="section page-section">
       <Container>
         <div className="page-heading-row">
-          <SectionHeading eyebrow="The source archive" title="Articles" description="Nine published articles mapped from the primary Shariah Investments website. The presentation is new; the source record stays attached to every item." />
+          <SectionHeading eyebrow="The archive" title="Articles" description="Articles on Islamic finance, halal investing and financial wellbeing, newest first." />
           <Link className="text-link" to="/search">Search <ArrowUpRight size={17} /></Link>
         </div>
         {status === 'loading' && <LoadingState label="Loading the source archive…" />}

@@ -1,0 +1,16 @@
+{
+  "_comment": "301 redirects from the old WordPress site's URLs to this site. Written into dist/.htaccess by scripts/prerender.mjs.",
+  "redirects": [
+    { "from": "/is-gold-still-a-good-investment-in-2026-returns-risks-long-term-outlook-shariah-perspective/", "to": "/articles/is-gold-still-a-good-investment-in-2026/" },
+    { "from": "/penatibus-nulla-ut-sit-etiam-sociis-nisi-porttitor/", "to": "/articles/difference-between-conventional-and-islamic-finance/" },
+    { "from": "/sit-ligula-metus-sem-eget-elementum-amet-tellus/", "to": "/articles/what-are-shariah-compliant-investments/" },
+    { "from": "/a-pretium-enim-dolor-donec-eu-venenatis-curabitur/", "to": "/articles/common-myths-about-halal-investing-debunked/" },
+    { "from": "/eleifend-amet-penatibus-etiam/", "to": "/articles/key-principles-of-islamic-finance/" },
+    { "from": "/nisi-dolor-etiam-eleifend-pretium-libero-quis-amet-nam-vel-a-consequat-penatibus/", "to": "/articles/how-to-screen-for-halal-stocks/" },
+    { "from": "/etiam-ante-sem-enim-ipsum-amet-eros-ligula-ullamcorper-vivamus-eu/", "to": "/articles/how-to-start-investing-islamically/" },
+    { "from": "/dictum-dapibus-nam-massa-veni-tempus/", "to": "/articles/what-is-financial-wellbeing/" },
+    { "from": "/tincidunt-eget-integer-quisque-cum-donec-quam-et-tellus-venenatis-sit-aenean/", "to": "/articles/how-to-achieve-financial-wellbeing-being-shariah-compliant/" },
+    { "from": "/author/mujeeb-ansarigmail-com/", "to": "/about/" },
+    { "from": "/blog/", "to": "/articles/" }
+  ]
+}

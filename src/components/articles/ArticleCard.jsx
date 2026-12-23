@@ -1,4 +1,4 @@
-import { ArrowUpRight, ExternalLink } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Badge } from '../common/Badge'
 import { ArticleArtwork } from './ArticleArtwork'
@@ -18,7 +18,6 @@ export function ArticleCard({ article, featured = false }) {
         <ArticleMeta article={article} compact />
         <div className="article-card__actions">
           <Link className="text-link" to={`/articles/${article.slug}`}>Read article <ArrowUpRight size={16} /></Link>
-          {article.sourceUrl && <a className="article-card__source-link" href={article.sourceUrl} target="_blank" rel="noreferrer">Original <ExternalLink size={14} /></a>}
         </div>
       </div>
     </article>

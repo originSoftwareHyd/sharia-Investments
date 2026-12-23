@@ -4,10 +4,10 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "qa": "node scripts/qa.mjs"
+    "fetch-content": "node scripts/fetch-content.mjs",
+    "dev": "node scripts/fetch-content.mjs --allow-stale && vite",
+    "build": "node scripts/fetch-content.mjs && vite build && node scripts/prerender.mjs",
+    "preview": "vite preview"
   },
   "dependencies": {
     "@vitejs/plugin-react": "4.3.4",

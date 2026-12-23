@@ -30,7 +30,7 @@ export function CategoriesPage() {
     <section className="section page-section">
       <Container>
         <div className="page-heading-row">
-          <SectionHeading eyebrow="Browse by source category" title="Categories" description="The primary site currently exposes two categories. No additional taxonomy is fabricated in this frontend." />
+          <SectionHeading eyebrow="Browse by topic" title="Categories" description="Find articles by topic." />
           <Link className="text-link" to="/archives">Browse by date <ArrowUpRight size={17} /></Link>
         </div>
         {status === 'loading' && <LoadingState label="Loading categories…" />}

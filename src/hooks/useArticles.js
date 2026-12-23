@@ -2,6 +2,9 @@ import { useCallback, useEffect, useState } from 'react'
 import { articleService } from '../services/articleService'
 
 export function useArticles({ categorySlug, archive, query } = {}) {
+  // Depend on the archive's values, not the object — callers pass a new object every render
+  const year = archive?.year
+  const month = archive?.month
   const [articles, setArticles] = useState([])
   const [status, setStatus] = useState('loading')
   const [error, setError] = useState(null)
@@ -13,7 +16,7 @@ export function useArticles({ categorySlug, archive, query } = {}) {
       let result
       if (query) result = await articleService.search(query)
       else if (categorySlug) result = await articleService.getByCategory(categorySlug)
-      else if (archive) result = await articleService.getByArchive(archive.year, archive.month)
+      else if (year && month) result = await articleService.getByArchive(year, month)
       else result = await articleService.getPublished()
       setArticles(result)
       setStatus('success')
@@ -21,7 +24,7 @@ export function useArticles({ categorySlug, archive, query } = {}) {
       setError(cause)
       setStatus('error')
     }
-  }, [archive, categorySlug, query])
+  }, [year, month, categorySlug, query])
 
   useEffect(() => { load() }, [load])
 

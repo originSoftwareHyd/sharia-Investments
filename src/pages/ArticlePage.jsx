@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowUpRight } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { Container } from '../components/common/Container'
@@ -18,10 +18,7 @@ export function ArticlePage() {
   const [articleError, setArticleError] = useState('')
   const [related, setRelated] = useState([])
   const [relatedError, setRelatedError] = useState('')
-  const [sourceArticleHtml, setSourceArticleHtml] = useState('')
-  const [sourceContentStatus, setSourceContentStatus] = useState('idle')
-  const [sourceContentError, setSourceContentError] = useState('')
-  const [sourceRetry, setSourceRetry] = useState(0)
+  const [retry, setRetry] = useState(0)
   useDocumentTitle(article?.title || 'Article')
 
   useEffect(() => {
@@ -30,26 +27,9 @@ export function ArticlePage() {
     setArticleError('')
     setRelated([])
     setRelatedError('')
-    setSourceArticleHtml('')
-    setSourceContentStatus('idle')
-    setSourceContentError('')
     articleService.getBySlug(slug).then((next) => {
       if (!active) return
       setArticle(next || null)
-      if (next?.sourceUrl && next.source === 'reference-site') {
-        setSourceContentStatus('loading')
-        articleService.getSourceArticleContent(next.sourceUrl).then((html) => {
-          if (active) {
-            setSourceArticleHtml(html)
-            setSourceContentStatus('success')
-          }
-        }).catch((error) => {
-          if (active) {
-            setSourceContentError(error.message)
-            setSourceContentStatus('error')
-          }
-        })
-      }
       if (!next?.relatedArticleIds?.length) return
       Promise.all(next.relatedArticleIds.map((id) => articleService.getById(id))).then((items) => {
         if (active) setRelated(items.filter((item) => item && !item.isDraft && item.id !== next.id).slice(0, 3))
@@ -63,10 +43,10 @@ export function ArticlePage() {
       }
     })
     return () => { active = false }
-  }, [slug, sourceRetry])
+  }, [slug, retry])
 
   if (article === undefined) return <section className="section page-section"><Container><div className="article-loading"><span className="spinner" /><span>Opening article…</span></div></Container></section>
-  if (!article) return <section className="section page-section"><Container><ErrorState title={articleError ? 'Article could not be loaded' : 'Article not found'} description={articleError || 'The article may be a draft, removed, or the address may be invalid.'} onRetry={() => setSourceRetry((attempt) => attempt + 1)} /></Container></section>
+  if (!article) return <section className="section page-section"><Container><ErrorState title={articleError ? 'Article could not be loaded' : 'Article not found'} description={articleError || 'The article may be a draft, removed, or the address may be invalid.'} onRetry={() => setRetry((attempt) => attempt + 1)} /></Container></section>
 
   return (
     <>
@@ -75,7 +55,7 @@ export function ArticlePage() {
           <nav className="breadcrumbs" aria-label="Breadcrumb"><Link to="/">Home</Link><span>/</span><Link to="/articles">Articles</Link><span>/</span><Link to={`/category/${article.category.slug}`}>{article.category.name}</Link><span>/</span><span aria-current="page">Article</span></nav>
           <Link className="back-link" to="/articles"><ArrowLeft size={16} /> Back to articles</Link>
           <div className="article-header__inner">
-            <div className="article-header__eyebrow"><Badge>{article.category.name}</Badge><span>{article.sourceLabel}</span></div>
+            <div className="article-header__eyebrow"><Badge>{article.category.name}</Badge></div>
             <h1>{article.title}</h1>
             <p>{article.excerpt}</p>
             <ArticleMeta article={article} />
@@ -89,17 +69,9 @@ export function ArticlePage() {
           <div className="article-layout">
             <aside className="article-sidebar">
               <ShareArticle title={article.title} />
-              {article.sourceUrl && <a className="sidebar-source-link" href={article.sourceUrl} target="_blank" rel="noreferrer">Open original <ArrowUpRight size={15} /></a>}
             </aside>
             <article>
-              <ArticleContent
-                article={article}
-                sourceArticleHtml={sourceArticleHtml}
-                sourceContentStatus={sourceContentStatus}
-                sourceContentError={sourceContentError}
-                onRetrySource={() => setSourceRetry((attempt) => attempt + 1)}
-              />
-              {article.sourceUrl && <div className="article-source"><span>Primary source</span><a href={article.sourceUrl} target="_blank" rel="noreferrer">{article.sourceUrl} <ArrowUpRight size={14} /></a></div>}
+              <ArticleContent article={article} />
             </article>
           </div>
         </Container>

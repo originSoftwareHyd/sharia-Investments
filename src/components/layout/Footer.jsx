@@ -1,7 +1,7 @@
 import { ArrowUpRight, Mail } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { appConfig } from '../../config/appConfig'
-import { categories } from '../../data/categories'
+import { categories } from '../../data/content'
 import { siteData } from '../../data/siteData'
 import { useGmail } from '../../hooks/useGmail'
 import { BrandMark } from './BrandMark'

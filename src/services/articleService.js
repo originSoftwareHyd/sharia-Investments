@@ -1,27 +1,28 @@
-import { appConfig } from '../config/appConfig'
-import { apiArticleRepository } from './api/apiArticleRepository'
-import { localStorageArticleRepository } from './repositories/localStorageArticleRepository'
-import { getSourceArticleContent } from './sourceContentService'
+import { articles, plainText } from '../data/content'
 
-let repository = appConfig.apiBaseUrl ? apiArticleRepository : localStorageArticleRepository
-
-export const setArticleRepository = (nextRepository) => {
-  repository = nextRepository
-}
+// Articles are bundled at build time (see src/data/content.js); the async API
+// is kept so pages and hooks stay unchanged.
+const published = () => articles.filter((item) => !item.isDraft)
 
 export const articleService = {
-  async getSourceArticleContent(sourceUrl) { return getSourceArticleContent(sourceUrl) },
-  async getAll() { return repository.getAll() },
-  async getPublished() {
-    if (repository.getPublished) return repository.getPublished()
-    return (await repository.getAll()).filter((item) => !item.isDraft)
+  async getAll() { return published() },
+  async getPublished() { return published() },
+  async getById(id) { return published().find((item) => item.id === id) ?? null },
+  async getBySlug(slug) { return published().find((item) => item.slug === slug) ?? null },
+  async getByCategory(categorySlug) { return published().filter((item) => item.category?.slug === categorySlug) },
+  async getByArchive(year, month) {
+    const prefix = `${year}-${String(month).padStart(2, '0')}`
+    return published().filter((item) => item.date.startsWith(prefix))
   },
-  async getById(id) { return repository.getById(id) },
-  async getBySlug(slug) { return repository.getBySlug(slug) },
-  async getByCategory(categorySlug) { return repository.getByCategory(categorySlug) },
-  async getByArchive(year, month) { return repository.getByArchive(year, month) },
-  async search(query) { return repository.search(query) },
-  async create(article) { return repository.create(article) },
-  async update(id, article) { return repository.update(id, article) },
-  async delete(id) { return repository.delete(id) },
+  async search(query) {
+    const needle = query.trim().toLowerCase()
+    if (!needle) return []
+    return published().filter((item) =>
+      [item.title, item.excerpt, item.author, item.category?.name, plainText(item.contentHtml)]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+        .includes(needle)
+    )
+  },
 }

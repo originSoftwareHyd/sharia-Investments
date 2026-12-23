@@ -1,0 +1,52 @@
+name: Build and deploy
+
+# Rebuilds the site from the latest posts in the Sapient admin dashboard and
+# uploads it to Hostinger. Runs on:
+#  - repository_dispatch "content-updated": sent by the dashboard when a post is published, edited or removed
+#  - pushes to main (code changes)
+#  - manual runs (Actions tab → Build and deploy → Run workflow)
+on:
+  repository_dispatch:
+    types: [content-updated]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# One deploy at a time; a publish during a deploy queues one more run
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      # Fetches posts from the dashboard feed, builds, and pre-renders every page
+      - run: npm run build
+
+      # Safety switch: nothing is uploaded until the repository variable
+      # DEPLOY_ENABLED is set to "true" (Settings → Secrets and variables → Actions → Variables)
+      - name: Upload to Hostinger
+        if: vars.DEPLOY_ENABLED == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: ${{ secrets.FTP_SERVER_DIR }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          local-dir: ./dist/
+
+      - name: Deploy skipped
+        if: vars.DEPLOY_ENABLED != 'true'
+        run: echo "::notice::Built successfully. Upload skipped — set the DEPLOY_ENABLED repository variable to true to publish to Hostinger."

@@ -5,3 +5,6 @@ dist
 .env.*
 !.env.example
 .vscode
+
+# Downloaded from the Sapient dashboard feed at build time
+src/data/generated/

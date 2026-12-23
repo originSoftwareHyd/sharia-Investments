@@ -5,7 +5,7 @@ import { Button } from '../components/common/Button'
 import { ArticleGrid } from '../components/articles/ArticleGrid'
 import { FeaturedArticle } from '../components/articles/FeaturedArticle'
 import { CategoryCard } from '../components/categories/CategoryCard'
-import { categories } from '../data/categories'
+import { categories } from '../data/content'
 import { siteData } from '../data/siteData'
 import { useArticles } from '../hooks/useArticles'
 import { LoadingState } from '../components/common/LoadingState'
@@ -79,7 +79,7 @@ export function Home() {
       <section className="section section--sand">
         <Container>
           <div className="section-index"><span>02 / Latest</span><Link className="text-link" to="/articles">All articles <ArrowUpRight size={17} /></Link></div>
-          <SectionHeading title="Read through the archive" description="Every card below is tied to one of the nine publicly listed source articles." />
+          <SectionHeading title="Read through the archive" description="The latest articles from Shariah Investments." />
           {status === 'success' && <ArticleGrid articles={latest} />}
         </Container>
       </section>
