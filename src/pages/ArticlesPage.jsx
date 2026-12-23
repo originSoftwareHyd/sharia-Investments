@@ -19,7 +19,7 @@ export function ArticlesPage() {
           <SectionHeading eyebrow="The archive" title="Articles" description="Articles on Islamic finance, halal investing and financial wellbeing, newest first." />
           <Link className="text-link" to="/search">Search <ArrowUpRight size={17} /></Link>
         </div>
-        {status === 'loading' && <LoadingState label="Loading the source archive…" />}
+        {status === 'loading' && <LoadingState label="Loading articles…" />}
         {status === 'error' && <ErrorState description={error?.message} onRetry={reload} />}
         {status === 'success' && (articles.length ? <ArticleGrid articles={articles} /> : <EmptyState />)}
       </Container>

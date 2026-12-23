@@ -23,7 +23,7 @@ export function SearchPage() {
   return (
     <section className="section page-section">
       <Container>
-        <SectionHeading eyebrow="Find in the archive" title="Search" description="Search titles, categories, excerpts, authors and the structured source information attached to each article." />
+        <SectionHeading eyebrow="Find in the archive" title="Search" description="Search article titles, categories, summaries, authors and full text." />
         <div className="search-layout search-layout--wide">
           <SearchBar value={query} onChange={setQuery} onClear={() => setParams({})} autoFocus />
           <div className="search-result-heading">{query ? <span>{countText || 'Searching…'}</span> : <span>Try “finance”, “gold”, “halal”, “stocks” or “wellbeing”.</span>}</div>

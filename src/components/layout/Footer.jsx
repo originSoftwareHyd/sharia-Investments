@@ -17,7 +17,7 @@ export function Footer() {
               <BrandMark footer />
               <span className="brand-wordmark"><strong>{siteData.brand.name}</strong><small>{siteData.brand.descriptor}</small></span>
             </Link>
-            <p>A redesigned reading room for the public Shariah Investments archive, with the source site kept at the center of the information architecture.</p>
+            <p>Plain-language articles on Islamic finance, Shariah-compliant investing and financial wellbeing.</p>
             <button type="button" className="footer-email" onClick={openContact}><Mail size={16} /> {appConfig.contactEmail}</button>
           </div>
 
@@ -31,21 +31,20 @@ export function Footer() {
           </div>
 
           <div className="footer-col">
-            <h3>Source categories</h3>
+            <h3>Categories</h3>
             {categories.map((category) => <Link key={category.slug} to={`/category/${category.slug}`}>{category.name}</Link>)}
           </div>
 
           <div className="footer-col footer-source">
-            <span className="eyebrow">Primary source</span>
-            <h3>Read the original archive.</h3>
-            <p>Article metadata and source imagery are mapped to the primary public site. Original source pages remain available at their original URLs.</p>
-            <a className="footer-arrow-link" href={siteData.source.url} target="_blank" rel="noreferrer">shariahinvestments.in <ArrowUpRight size={16} /></a>
+            <span className="eyebrow">Get in touch</span>
+            <h3>Have a question?</h3>
+            <p>Ask about an article, suggest a topic or send a correction — we read every message.</p>
+            <Link className="footer-arrow-link" to="/contact">Contact us <ArrowUpRight size={16} /></Link>
           </div>
         </div>
 
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} {siteData.brand.name}</span>
-          <span>{siteData.source.developerCredit}</span>
           <p>{siteData.disclaimer}</p>
         </div>
       </div>

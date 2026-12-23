@@ -3,5 +3,6 @@ export const appConfig = {
   siteShortName: 'Shariah Investments',
   siteUrl: 'https://shariahinvestments.in',
   contactEmail: 'mujeeb.ansari@gmail.com',
-  contactEmailSource: 'Public email shown on the primary site on article and author pages. It is not presented here as a separately verified corporate inbox.',
+  // Contact form submissions are recorded in the Sapient admin dashboard (Enquiries)
+  contactEndpoint: 'https://sapientconsultant.in/api/contact/',
 }

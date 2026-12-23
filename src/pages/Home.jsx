@@ -5,13 +5,14 @@ import { Button } from '../components/common/Button'
 import { ArticleGrid } from '../components/articles/ArticleGrid'
 import { FeaturedArticle } from '../components/articles/FeaturedArticle'
 import { CategoryCard } from '../components/categories/CategoryCard'
-import { categories } from '../data/content'
+import { archivePeriods, categories } from '../data/content'
 import { siteData } from '../data/siteData'
 import { useArticles } from '../hooks/useArticles'
 import { LoadingState } from '../components/common/LoadingState'
 import { ErrorState } from '../components/common/ErrorState'
 import { SectionHeading } from '../components/common/SectionHeading'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
+import { formatDate } from '../utils/formatDate'
 
 export function Home() {
   useDocumentTitle('Home')
@@ -28,7 +29,7 @@ export function Home() {
             <div className="home-hero__copy">
               <span className="eyebrow eyebrow--gold">The Shariah Investments archive</span>
               <h1>Ideas worth <span>reading</span> before they become decisions.</h1>
-              <p>Explore a focused public archive covering Islamic finance, Shariah-compliant investing and financial wellbeing.</p>
+              <p>Plain-language articles on Islamic finance, Shariah-compliant investing and financial wellbeing.</p>
               <div className="home-hero__actions">
                 <Button to="/articles">Explore articles <ArrowUpRight size={17} /></Button>
                 <Button to="/search" variant="ghost">Search the archive <Search size={17} /></Button>
@@ -43,20 +44,20 @@ export function Home() {
               </div>
               <div className="ledger-card ledger-card--small">
                 <span className="ledger-card__label">Published</span>
-                <strong>9</strong>
-                <small>source posts</small>
+                <strong>{articles.length || '—'}</strong>
+                <small>{articles.length === 1 ? 'article' : 'articles'}</small>
               </div>
               <div className="ledger-card ledger-card--small ledger-card--dark">
                 <span className="ledger-card__label">Categories</span>
-                <strong>2</strong>
-                <small>General Overview · Myths</small>
+                <strong>{categories.length}</strong>
+                <small>{categories.slice(0, 3).map((c) => c.name).join(' · ')}{categories.length > 3 ? ' · …' : ''}</small>
               </div>
             </div>
           </div>
           <div className="home-hero__rail">
-            <span>Primary source <b>shariahinvestments.in</b></span>
-            <span>Latest publication <b>15 Sep 2026</b></span>
-            <span>Author <b>{siteData.source.authorName}</b></span>
+            <span>Topics <b>Islamic finance · Halal investing</b></span>
+            {articles[0] && <span>Latest publication <b>{formatDate(articles[0].date)}</b></span>}
+            <span>Author <b>{siteData.author.name}</b></span>
           </div>
         </Container>
       </section>
@@ -68,7 +69,7 @@ export function Home() {
               <span className="eyebrow">01 / Start here</span>
               <h2>The newest piece in the archive.</h2>
             </div>
-            <p>Lead with the latest source article, then move backward through the archive by topic or date.</p>
+            <p>Start with the latest article, then browse the archive by topic or date.</p>
           </div>
           {status === 'loading' && <LoadingState label="Loading the archive…" />}
           {status === 'error' && <ErrorState description={error?.message} onRetry={reload} />}
@@ -86,7 +87,7 @@ export function Home() {
 
       <section className="section">
         <Container>
-          <div className="section-index"><span>03 / Source categories</span><Link className="text-link" to="/categories">View categories <ArrowUpRight size={17} /></Link></div>
+          <div className="section-index"><span>03 / Categories</span><Link className="text-link" to="/categories">View categories <ArrowUpRight size={17} /></Link></div>
           <div className="category-grid category-grid--source">
             {categories.map((category, index) => <CategoryCard key={category.slug} category={{ ...category, index: String(index + 1).padStart(2, '0') }} />)}
           </div>
@@ -97,21 +98,21 @@ export function Home() {
         <Container>
           <div className="source-panel__grid">
             <div>
-              <span className="eyebrow eyebrow--gold">Read it at the source</span>
-              <h2>A redesigned experience around the public archive.</h2>
+              <span className="eyebrow eyebrow--gold">Why we write</span>
+              <h2>Understand halal investing before you invest.</h2>
             </div>
             <div>
-              <p>Article titles, dates, authors, reading times, categories, archive dates, source URLs and verified source images are mapped from the primary website. Original article pages remain available through the source action on each post.</p>
+              <p>Shariah Investments explains the principles behind Islamic finance and Shariah-compliant investing in plain language, so readers can understand their options and ask better questions. {siteData.disclaimer}</p>
               <div className="source-panel__actions">
-                <a className="button button--light" href={siteData.source.url} target="_blank" rel="noreferrer">Open source site <ArrowUpRight size={17} /></a>
+                <Link className="button button--light" to="/articles">Read the articles <ArrowUpRight size={17} /></Link>
                 <Link className="text-link text-link--light" to="/contact">Contact <Mail size={16} /></Link>
               </div>
             </div>
           </div>
           <div className="source-panel__facts">
-            <div><BookOpen size={18} /><span>9 source posts</span></div>
-            <div><Compass size={18} /><span>2 source categories</span></div>
-            <div><CalendarDays size={18} /><span>4 source archives</span></div>
+            <div><BookOpen size={18} /><span>{articles.length} {articles.length === 1 ? 'article' : 'articles'}</span></div>
+            <div><Compass size={18} /><span>{categories.length} categories</span></div>
+            <div><CalendarDays size={18} /><span>{archivePeriods.length} archive {archivePeriods.length === 1 ? 'month' : 'months'}</span></div>
           </div>
         </Container>
       </section>

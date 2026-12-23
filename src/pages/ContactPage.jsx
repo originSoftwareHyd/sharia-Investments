@@ -1,11 +1,9 @@
 import { useState } from 'react'
-import { CheckCircle2, Mail, ShieldCheck, ArrowUpRight } from 'lucide-react'
+import { CheckCircle2, Mail, ShieldCheck } from 'lucide-react'
 import { Container } from '../components/common/Container'
 import { SectionHeading } from '../components/common/SectionHeading'
 import { Button } from '../components/common/Button'
 import { appConfig } from '../config/appConfig'
-import { siteData } from '../data/siteData'
-import { enquiryService } from '../services/enquiryService'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 
 const SUBJECTS = [
@@ -24,6 +22,7 @@ export function ContactPage() {
   const [errors, setErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
   const [sent, setSent] = useState(false)
+  const [sendError, setSendError] = useState('')
 
   function update(field, value) {
     setForm((prev) => ({ ...prev, [field]: value }))
@@ -39,25 +38,36 @@ export function ContactPage() {
     return e
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
-    // Honeypot check
-    if (form.website !== '') return
     const errs = validate()
     if (Object.keys(errs).length) { setErrors(errs); return }
 
     setSubmitting(true)
-    setTimeout(() => {
-      enquiryService.create({
-        name: form.name.trim(),
-        email: form.email.trim(),
-        phone: form.phone.trim() || null,
-        subject: form.subject,
-        message: form.message.trim(),
+    setSendError('')
+    try {
+      // Enquiries are recorded in the Sapient Consultants admin dashboard
+      const res = await fetch(appConfig.contactEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: form.name.trim(),
+          email: form.email.trim(),
+          phone: form.phone.trim() || undefined,
+          subject: form.subject,
+          message: form.message.trim(),
+          website: form.website, // honeypot — bots fill it in
+          page: window.location.pathname,
+        }),
       })
-      setSent(true)
+      if (res.ok) setSent(true)
+      else if (res.status === 429) setSendError('Too many messages from your connection. Please try again in a few minutes, or email us directly.')
+      else setSendError(`Your message could not be sent (error ${res.status}). Please try again, or email us directly.`)
+    } catch {
+      setSendError('Your message could not be sent — please check your connection and try again, or email us directly.')
+    } finally {
       setSubmitting(false)
-    }, 400)
+    }
   }
 
   if (sent) {
@@ -68,7 +78,7 @@ export function ContactPage() {
             <CheckCircle2 size={44} className="contact-success__icon" />
             <h2>Message sent</h2>
             <p>Thank you for reaching out. We'll get back to you soon.</p>
-            <Button as="button" onClick={() => { setForm(blank); setSent(false) }}>Send another</Button>
+            <Button as="button" onClick={() => { setForm(blank); setSent(false); setSendError('') }}>Send another</Button>
           </div>
         </Container>
       </section>
@@ -160,6 +170,8 @@ export function ContactPage() {
             </label>
           </div>
 
+          {sendError && <p className="contact-field__error" role="alert">{sendError}</p>}
+
           <div className="contact-form__actions">
             <Button as="button" type="submit" disabled={submitting}>
               {submitting ? 'Sending…' : 'Send Message'}
@@ -170,13 +182,10 @@ export function ContactPage() {
         <div className="contact-boundary">
           <ShieldCheck size={19} />
           <div>
-            <strong>Educational boundary</strong>
-            <p>The redesign does not present itself as personalized financial or religious advice.</p>
+            <strong>Educational content</strong>
+            <p>Articles and replies are for general education and are not personalised financial or religious advice.</p>
           </div>
         </div>
-        <a className="source-inline-link" href={siteData.source.url} target="_blank" rel="noreferrer">
-          Visit the primary source <ArrowUpRight size={16} />
-        </a>
       </Container>
     </section>
   )

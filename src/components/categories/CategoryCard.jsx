@@ -10,7 +10,7 @@ export function CategoryCard({ category }) {
       <span className="category-card__index">{category.index || '—'}</span>
       <div className="category-card__icon"><Icon size={21} strokeWidth={1.45} /></div>
       <div className="category-card__body">
-        <span className="eyebrow">Source category</span>
+        <span className="eyebrow">Category</span>
         <h3>{category.name}</h3>
         <p>{category.description}</p>
         {category.count !== undefined && <small>{category.count} {category.count === 1 ? 'article' : 'articles'}</small>}

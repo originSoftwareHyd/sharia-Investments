@@ -38,7 +38,7 @@ export function CategoryPage() {
       <Container>
         <Link className="back-link" to="/categories"><ArrowLeft size={16} /> All categories</Link>
         <div className="category-heading">
-          <div><span className="eyebrow">Source category</span><h1>{category.name}</h1><p>{category.description}</p></div>
+          <div><span className="eyebrow">Category</span><h1>{category.name}</h1><p>{category.description}</p></div>
           <div className="category-heading__count"><strong>{articles.length}</strong><span>posts</span></div>
         </div>
         {status === 'loading' && <LoadingState />}
