@@ -1,25 +1,30 @@
-import { ArrowUpRight, CalendarDays } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Container } from '../components/common/Container'
 import { SectionHeading } from '../components/common/SectionHeading'
-import { archivePeriods } from '../data/content'
+import { EntryLedger } from '../components/ledger/EntryLedger'
+import { archivePeriods, articles } from '../data/content'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 
 export function ArchivesPage() {
   useDocumentTitle('Archives')
   return (
-    <section className="section page-section">
+    <section className="page">
       <Container>
-        <SectionHeading eyebrow="By date" title="Archives" description="Every month with published articles, newest first." />
-        <div className="archive-timeline">
-          {archivePeriods.map((item, index) => (
-            <Link key={`${item.year}-${item.month}`} to={`/archives/${item.year}/${item.month}`} className="archive-card">
-              <span className="archive-card__index">{String(index + 1).padStart(2, '0')}</span>
-              <span className="archive-card__icon"><CalendarDays size={19} /></span>
-              <span className="archive-card__body"><strong>{item.label}</strong><small>{item.count} {item.count === 1 ? 'article' : 'articles'}</small></span>
-              <ArrowUpRight size={18} />
-            </Link>
-          ))}
+        <SectionHeading as="h1" title="Archives" description="Every article by the month it was published, newest first." />
+        <div className="archive-months">
+          {archivePeriods.map((period) => {
+            const prefix = `${period.year}-${String(period.month).padStart(2, '0')}`
+            const items = articles.filter((article) => article.date.startsWith(prefix))
+            return (
+              <section key={prefix} className="archive-month" aria-labelledby={`month-${prefix}`}>
+                <h2 id={`month-${prefix}`} className="archive-month__title">
+                  <Link to={`/archives/${period.year}/${period.month}`}>{period.label}</Link>
+                  <span>{period.count} {period.count === 1 ? 'entry' : 'entries'}</span>
+                </h2>
+                <EntryLedger articles={items} label={period.label} excerpts={false} />
+              </section>
+            )
+          })}
         </div>
       </Container>
     </section>

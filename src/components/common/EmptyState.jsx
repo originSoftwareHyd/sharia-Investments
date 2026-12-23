@@ -1,9 +1,9 @@
-import { SearchX } from 'lucide-react'
+import { Stamp } from '../ledger/Stamp'
 
-export function EmptyState({ title = 'Nothing here yet', description = 'There is no content to show right now.' }) {
+export function EmptyState({ title = 'No entries yet', description = 'Nothing has been published here yet.' }) {
   return (
     <div className="state-panel">
-      <SearchX size={24} strokeWidth={1.7} aria-hidden="true" />
+      <Stamp tone="muted" size="md" tilt={-3}>No entries</Stamp>
       <h3>{title}</h3>
       <p>{description}</p>
     </div>

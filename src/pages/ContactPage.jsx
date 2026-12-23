@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { CheckCircle2, Mail, ShieldCheck } from 'lucide-react'
+import { Mail, ShieldCheck } from 'lucide-react'
 import { Container } from '../components/common/Container'
 import { SectionHeading } from '../components/common/SectionHeading'
 import { Button } from '../components/common/Button'
+import { Stamp } from '../components/ledger/Stamp'
 import { appConfig } from '../config/appConfig'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 
@@ -58,6 +59,7 @@ export function ContactPage() {
           message: form.message.trim(),
           website: form.website, // honeypot — bots fill it in
           page: window.location.pathname,
+          visitorId: window.siAnalytics?.visitorId(), // links this enquiry to the visitor's clicks
         }),
       })
       if (res.ok) setSent(true)
@@ -72,13 +74,13 @@ export function ContactPage() {
 
   if (sent) {
     return (
-      <section className="section page-section contact-page">
+      <section className="page contact-page">
         <Container>
-          <div className="contact-success">
-            <CheckCircle2 size={44} className="contact-success__icon" />
-            <h2>Message sent</h2>
-            <p>Thank you for reaching out. We'll get back to you soon.</p>
-            <Button as="button" onClick={() => { setForm(blank); setSent(false); setSendError('') }}>Send another</Button>
+          <div className="contact-success" role="status">
+            <Stamp tone="seal" size="lg" tilt={-5} className="stamp--land">Received</Stamp>
+            <h1>Thank you — your message is in.</h1>
+            <p>We read every message and will reply to the email address you gave.</p>
+            <Button as="button" variant="quiet" onClick={() => { setForm(blank); setSent(false); setSendError('') }}>Send another message</Button>
           </div>
         </Container>
       </section>
@@ -86,23 +88,26 @@ export function ContactPage() {
   }
 
   return (
-    <section className="section page-section contact-page">
-      <Container>
-        <div className="contact-hero-grid">
+    <section className="page contact-page">
+      <Container className="contact-layout">
+        <div className="contact-intro">
           <SectionHeading
-            eyebrow="Contact"
-            title="Get in touch."
-            description="Send us a message and we'll respond as soon as possible."
+            as="h1"
+            title="Get in touch"
+            description="Questions about an article, a topic you'd like covered, or a correction — send a message and we'll reply by email."
           />
-          <div className="contact-address-card">
-            <Mail size={20} />
-            <span>Direct email</span>
-            <strong>{appConfig.contactEmail}</strong>
-            <small>Or use the form below.</small>
-          </div>
+          <a className="contact-email" href={`mailto:${appConfig.contactEmail}`} data-track="contact-email">
+            <Mail size={18} aria-hidden="true" />
+            <span><small>Or email directly</small>{appConfig.contactEmail}</span>
+          </a>
+          <p className="contact-note">
+            <ShieldCheck size={18} aria-hidden="true" />
+            <span>Articles and replies are for general education and are not personalised financial or religious advice.</span>
+          </p>
         </div>
 
-        <form className="contact-form" onSubmit={handleSubmit} noValidate>
+        <form className="contact-form" onSubmit={handleSubmit} noValidate aria-labelledby="contact-form-title">
+          <h2 id="contact-form-title" className="contact-form__title">Message slip</h2>
           {/* Honeypot */}
           <input
             type="text"
@@ -121,6 +126,8 @@ export function ContactPage() {
                 type="text"
                 value={form.name}
                 onChange={(e) => update('name', e.target.value)}
+                aria-invalid={Boolean(errors.name)}
+                autoComplete="name"
                 maxLength={120}
                 placeholder="Your name"
               />
@@ -133,6 +140,8 @@ export function ContactPage() {
                 type="email"
                 value={form.email}
                 onChange={(e) => update('email', e.target.value)}
+                aria-invalid={Boolean(errors.email)}
+                autoComplete="email"
                 placeholder="you@example.com"
               />
               {errors.email && <span className="contact-field__error">{errors.email}</span>}
@@ -144,13 +153,14 @@ export function ContactPage() {
                 type="tel"
                 value={form.phone}
                 onChange={(e) => update('phone', e.target.value)}
+                autoComplete="tel"
                 placeholder="+91 98765 43210"
               />
             </label>
 
             <label className="contact-field">
               <span>Subject *</span>
-              <select value={form.subject} onChange={(e) => update('subject', e.target.value)}>
+              <select value={form.subject} onChange={(e) => update('subject', e.target.value)} aria-invalid={Boolean(errors.subject)}>
                 <option value="">Select a subject</option>
                 {SUBJECTS.map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
@@ -163,6 +173,7 @@ export function ContactPage() {
                 rows={5}
                 value={form.message}
                 onChange={(e) => update('message', e.target.value)}
+                aria-invalid={Boolean(errors.message)}
                 placeholder="How can we help you?"
                 maxLength={2000}
               />
@@ -170,22 +181,15 @@ export function ContactPage() {
             </label>
           </div>
 
-          {sendError && <p className="contact-field__error" role="alert">{sendError}</p>}
+          {sendError && <p className="contact-form__error" role="alert">{sendError}</p>}
 
           <div className="contact-form__actions">
-            <Button as="button" type="submit" disabled={submitting}>
-              {submitting ? 'Sending…' : 'Send Message'}
+            <Button as="button" type="submit" disabled={submitting} data-track="contact-submit">
+              {submitting ? 'Sending…' : 'Send message'}
             </Button>
+            <small>Fields marked * are required.</small>
           </div>
         </form>
-
-        <div className="contact-boundary">
-          <ShieldCheck size={19} />
-          <div>
-            <strong>Educational content</strong>
-            <p>Articles and replies are for general education and are not personalised financial or religious advice.</p>
-          </div>
-        </div>
       </Container>
     </section>
   )

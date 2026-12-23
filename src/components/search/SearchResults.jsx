@@ -1,8 +1,10 @@
-import { ArticleCard } from '../articles/ArticleCard'
+import { EntryLedger } from '../ledger/EntryLedger'
 import { EmptyState } from '../common/EmptyState'
 
 export function SearchResults({ results, query }) {
-  if (!query) return <EmptyState title="Search the editorial archive" description="Try a topic such as halal trading, Islamic finance or market education." />
-  if (!results.length) return <EmptyState title={`No results for “${query}”`} description="Try a broader phrase or a category name." />
-  return <div className="article-grid">{results.map((article) => <ArticleCard key={article.id} article={article} />)}</div>
+  if (!query) return null
+  if (!results.length) {
+    return <EmptyState title={`Nothing matches “${query}”`} description="Try a broader word, such as gold, stocks, riba or wellbeing — or browse by category." />
+  }
+  return <EntryLedger articles={results} label={`Search results for ${query}`} />
 }

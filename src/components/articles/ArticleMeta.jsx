@@ -1,12 +1,14 @@
-import { CalendarDays, Clock3, UserRound } from 'lucide-react'
 import { formatDate } from '../../utils/formatDate'
+import { entryNumber } from '../../utils/entries'
 
-export function ArticleMeta({ article, compact = false }) {
+/** The entry line printed above an article: number, date, author, reading time. */
+export function ArticleMeta({ article }) {
   return (
-    <div className={`article-meta ${compact ? 'article-meta--compact' : ''}`}>
-      <span><UserRound size={14} /> {article.author}</span>
-      <span><CalendarDays size={14} /> {formatDate(article.date)}</span>
-      <span><Clock3 size={14} /> {article.readingTime}</span>
-    </div>
+    <dl className="entry-line">
+      <div><dt>Entry</dt><dd>No. {entryNumber(article)}</dd></div>
+      <div><dt>Published</dt><dd><time dateTime={article.date}>{formatDate(article.date)}</time></dd></div>
+      <div><dt>By</dt><dd>{article.author}</dd></div>
+      <div><dt>Reading</dt><dd>{article.readingTime}</dd></div>
+    </dl>
   )
 }

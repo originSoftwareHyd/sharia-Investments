@@ -1,10 +1,25 @@
-import { ArrowLeft, Home as HomeIcon } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Container } from '../components/common/Container'
+import { Stamp } from '../components/ledger/Stamp'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 
 export function NotFound() {
   useDocumentTitle('Page not found')
-
-  return <section className="section page-section"><Container><div className="not-found"><span className="not-found__number">404</span><span className="eyebrow">Page not found</span><h1>The page you were looking for has moved.</h1><p>Use the article archive or return to the homepage.</p><div><Link to="/" className="button"><HomeIcon size={16} /> Home</Link><Link to="/articles" className="text-link"><ArrowLeft size={16} /> Articles</Link></div></div></Container></section>
+  return (
+    <section className="page">
+      <Container>
+        <div className="not-found">
+          <Stamp tone="error" size="lg" tilt={-6} className="stamp--land">Entry not found · 404</Stamp>
+          <h1>This page isn’t in the ledger.</h1>
+          <p>The address may be mistyped, or the article may have moved. Older WordPress links redirect automatically.</p>
+          <div className="not-found__actions">
+            <Link to="/articles" className="button" data-track="404-articles">All articles <ArrowRight size={16} aria-hidden="true" /></Link>
+            <Link to="/search" className="button button--quiet" data-track="404-search">Search</Link>
+            <Link to="/" className="text-link">Home</Link>
+          </div>
+        </div>
+      </Container>
+    </section>
+  )
 }

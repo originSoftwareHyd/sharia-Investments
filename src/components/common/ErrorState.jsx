@@ -1,12 +1,12 @@
-import { AlertCircle } from 'lucide-react'
+import { Stamp } from '../ledger/Stamp'
 
-export function ErrorState({ title = 'Something went wrong', description = 'Please try again.' , onRetry }) {
+export function ErrorState({ title = 'Something went wrong', description = 'Please try again.', onRetry }) {
   return (
     <div className="state-panel state-panel--error" role="alert">
-      <AlertCircle size={24} strokeWidth={1.7} aria-hidden="true" />
+      <Stamp tone="error" size="md" tilt={-3}>Not processed</Stamp>
       <h3>{title}</h3>
       <p>{description}</p>
-      {onRetry && <button type="button" className="text-button" onClick={onRetry}>Retry</button>}
+      {onRetry && <button type="button" className="button button--quiet" onClick={onRetry}>Try again</button>}
     </div>
   )
 }

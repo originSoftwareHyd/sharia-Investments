@@ -2,10 +2,10 @@ import { ArrowLeft } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { Container } from '../components/common/Container'
 import { SectionHeading } from '../components/common/SectionHeading'
-import { ArticleGrid } from '../components/articles/ArticleGrid'
 import { EmptyState } from '../components/common/EmptyState'
 import { ErrorState } from '../components/common/ErrorState'
 import { LoadingState } from '../components/common/LoadingState'
+import { EntryLedger } from '../components/ledger/EntryLedger'
 import { useArticles } from '../hooks/useArticles'
 import { archiveLabel } from '../utils/formatDate'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
@@ -17,15 +17,15 @@ export function ArchivePage() {
   const valid = Number.isInteger(numericYear) && Number.isInteger(numericMonth) && numericMonth >= 1 && numericMonth <= 12
   useDocumentTitle(valid ? archiveLabel(numericYear, numericMonth) : 'Archive')
   const { articles, status, error, reload } = useArticles({ archive: valid ? { year: numericYear, month: numericMonth } : undefined })
-  if (!valid) return <section className="section page-section"><Container><ErrorState title="Invalid archive" description="The archive address is not valid." /></Container></section>
+  if (!valid) return <section className="page"><Container><ErrorState title="Invalid archive" description="The archive address is not valid." /></Container></section>
   return (
-    <section className="section page-section">
+    <section className="page">
       <Container>
-        <Link className="back-link" to="/archives"><ArrowLeft size={16} /> All archives</Link>
-        <SectionHeading eyebrow="Archive" title={archiveLabel(numericYear, numericMonth)} description={`${status === 'success' ? articles.length : '…'} published ${status === 'success' && articles.length === 1 ? 'article' : 'articles'}.`} />
+        <Link className="back-link" to="/archives"><ArrowLeft size={16} aria-hidden="true" /> All months</Link>
+        <SectionHeading as="h1" title={archiveLabel(numericYear, numericMonth)} description={status === 'success' ? `${articles.length} ${articles.length === 1 ? 'entry' : 'entries'} published this month.` : ''} />
         {status === 'loading' && <LoadingState />}
         {status === 'error' && <ErrorState description={error?.message} onRetry={reload} />}
-        {status === 'success' && (articles.length ? <ArticleGrid articles={articles} /> : <EmptyState title="No articles in this archive" />)}
+        {status === 'success' && (articles.length ? <EntryLedger articles={articles} label={archiveLabel(numericYear, numericMonth)} headingLevel={2} /> : <EmptyState title="No articles this month" />)}
       </Container>
     </section>
   )

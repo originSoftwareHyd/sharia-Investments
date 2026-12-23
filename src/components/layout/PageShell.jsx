@@ -14,7 +14,7 @@ export function PageShell({ children }) {
     <div className="app-shell">
       <ScrollToTop />
       <Header />
-      <main>{children}</main>
+      <main id="main" tabIndex={-1}>{children}</main>
       <Footer />
     </div>
   )

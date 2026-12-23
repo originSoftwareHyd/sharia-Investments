@@ -1,45 +1,43 @@
-import { ArrowUpRight, BookOpen, Mail } from 'lucide-react'
+import { ArrowRight, Mail } from 'lucide-react'
 import { Container } from '../components/common/Container'
-import { SectionHeading } from '../components/common/SectionHeading'
 import { Button } from '../components/common/Button'
 import { appConfig } from '../config/appConfig'
-import { articles, archivePeriods, categories } from '../data/content'
+import { articles, categories } from '../data/content'
 import { siteData } from '../data/siteData'
+import { firstEntryDate } from '../utils/entries'
+import { archiveLabel } from '../utils/formatDate'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 
 export function AboutPage() {
   useDocumentTitle('About')
-  const authors = new Set(articles.map((a) => a.author)).size || 1
+  const since = firstEntryDate ? archiveLabel(...firstEntryDate.split('-').slice(0, 2).map(Number)) : null
   return (
-    <section className="section page-section">
-      <Container>
-        <div className="about-hero-grid">
-          <div>
-            <span className="eyebrow">About</span>
-            <h1>About Shariah Investments.</h1>
-          </div>
-          <p>Shariah Investments is an educational publication on Islamic finance, Shariah-compliant investing and financial wellbeing. Its articles explain the principles behind halal investing — such as avoiding riba (interest) and excessive uncertainty — and how investors can apply them in practice.</p>
-        </div>
-
-        <div className="fact-grid">
-          <div className="fact-card"><span className="eyebrow">01</span><strong>{articles.length}</strong><span>{articles.length === 1 ? 'article' : 'articles'}</span></div>
-          <div className="fact-card"><span className="eyebrow">02</span><strong>{categories.length}</strong><span>categories</span></div>
-          <div className="fact-card"><span className="eyebrow">03</span><strong>{archivePeriods.length}</strong><span>archive {archivePeriods.length === 1 ? 'month' : 'months'}</span></div>
-          <div className="fact-card"><span className="eyebrow">04</span><strong>{authors}</strong><span>{authors === 1 ? 'author' : 'authors'}</span></div>
-        </div>
-
-        <div className="about-source-block">
-          <div>
-            <SectionHeading eyebrow="At a glance" title="What you'll find here" description={siteData.disclaimer} />
-          </div>
-          <div className="about-source-list">
-            <div><BookOpen size={19} /><span>Author</span><strong>{siteData.author.name}</strong></div>
-            <div><BookOpen size={19} /><span>Topics</span><strong>{categories.map((c) => c.name).join(' · ')}</strong></div>
-            <div><Mail size={19} /><span>Contact</span><strong>{appConfig.contactEmail}</strong></div>
+    <section className="page">
+      <Container className="about">
+        <div className="about__intro">
+          <h1>About Shariah Investments</h1>
+          <p className="about__lede">
+            Shariah Investments is an educational publication on Islamic finance, Shariah-compliant investing and financial
+            wellbeing. Its articles explain the principles behind halal investing — such as avoiding riba (interest) and
+            excessive uncertainty — and how investors can apply them in practice.
+          </p>
+          <p>{siteData.disclaimer}</p>
+          <div className="about__actions">
+            <Button to="/articles" data-track="about-articles">Read the articles <ArrowRight size={16} aria-hidden="true" /></Button>
+            <Button to="/contact" variant="quiet" data-track="about-contact"><Mail size={16} aria-hidden="true" /> Contact</Button>
           </div>
         </div>
 
-        <div className="about-actions"><Button to="/articles">Read the articles <ArrowUpRight size={17} /></Button><Button to="/contact" variant="secondary">Contact us <Mail size={16} /></Button></div>
+        <section className="particulars" aria-labelledby="particulars-title">
+          <h2 id="particulars-title">Particulars</h2>
+          <dl>
+            <div><dt>Publication</dt><dd>{siteData.brand.name}</dd></div>
+            <div><dt>Author</dt><dd>{siteData.author.name}</dd></div>
+            <div><dt>Entries</dt><dd>{articles.length} articles{since ? `, published since ${since}` : ''}</dd></div>
+            <div><dt>Topics</dt><dd>{categories.map((category) => category.name).join(' · ')}</dd></div>
+            <div><dt>Contact</dt><dd><a href={`mailto:${appConfig.contactEmail}`}>{appConfig.contactEmail}</a></dd></div>
+          </dl>
+        </section>
       </Container>
     </section>
   )

@@ -17,8 +17,9 @@ export function Header() {
 
   return (
     <>
-      <header className="site-header">
-        <div className="container site-header__inner">
+      <a className="skip-link" href="#main">Skip to content</a>
+      <header className="masthead">
+        <div className="container masthead__inner">
           <Link className="brand-lockup" to="/" aria-label="Shariah Investments home">
             <BrandMark />
             <span className="brand-wordmark">
@@ -27,7 +28,7 @@ export function Header() {
             </span>
           </Link>
 
-          <nav className="desktop-nav" aria-label="Primary navigation">
+          <nav className="masthead__nav" aria-label="Primary">
             {siteData.navigation.map((item) => (
               <NavLink key={item.to} to={item.to} end={item.to === '/'} className={({ isActive }) => isActive ? 'active' : undefined}>
                 {item.label}
@@ -35,10 +36,10 @@ export function Header() {
             ))}
           </nav>
 
-          <div className="header-actions">
-            <Link className="icon-button header-search" to="/search" aria-label="Search the archive"><Search size={18} /></Link>
-            <button className="icon-button mobile-toggle" type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-controls="mobile-navigation" aria-label={open ? 'Close navigation' : 'Open navigation'}>
-              {open ? <X size={20} /> : <Menu size={20} />}
+          <div className="masthead__actions">
+            <Link className="icon-button" to="/search" aria-label="Search articles"><Search size={18} aria-hidden="true" /></Link>
+            <button className="icon-button masthead__toggle" type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-controls="mobile-navigation" aria-label={open ? 'Close menu' : 'Open menu'}>
+              {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
             </button>
           </div>
         </div>

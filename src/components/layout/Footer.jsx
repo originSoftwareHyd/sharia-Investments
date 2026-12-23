@@ -1,4 +1,4 @@
-import { ArrowUpRight, Mail } from 'lucide-react'
+import { ArrowRight, Mail } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { appConfig } from '../../config/appConfig'
 import { categories } from '../../data/content'
@@ -11,36 +11,40 @@ export function Footer() {
   return (
     <footer className="site-footer">
       <div className="container">
-        <div className="footer-top">
+        <div className="footer-ask">
+          <div>
+            <h2>Have a question about halal investing?</h2>
+            <p>Ask about an article, suggest a topic or send a correction — every message is read.</p>
+          </div>
+          <div className="footer-ask__actions">
+            <Link className="button button--light" to="/contact" data-track="footer-contact">Write to us <ArrowRight size={16} aria-hidden="true" /></Link>
+            <button type="button" className="footer-email" onClick={openContact} data-track="footer-email"><Mail size={16} aria-hidden="true" /> {appConfig.contactEmail}</button>
+          </div>
+        </div>
+
+        <div className="footer-grid">
           <div className="footer-brand">
-            <Link className="brand-lockup brand-lockup--footer" to="/">
+            <Link className="brand-lockup" to="/" aria-label="Shariah Investments home">
               <BrandMark footer />
               <span className="brand-wordmark"><strong>{siteData.brand.name}</strong><small>{siteData.brand.descriptor}</small></span>
             </Link>
-            <p>Plain-language articles on Islamic finance, Shariah-compliant investing and financial wellbeing.</p>
-            <button type="button" className="footer-email" onClick={openContact}><Mail size={16} /> {appConfig.contactEmail}</button>
           </div>
-
-          <div className="footer-col">
-            <h3>Explore</h3>
+          <nav className="footer-col" aria-label="Footer">
+            <h3>Read</h3>
             <Link to="/articles">Articles</Link>
             <Link to="/categories">Categories</Link>
             <Link to="/archives">Archives</Link>
+            <Link to="/search">Search</Link>
+          </nav>
+          <nav className="footer-col" aria-label="Categories">
+            <h3>Topics</h3>
+            {categories.map((category) => <Link key={category.slug} to={`/category/${category.slug}`}>{category.name}</Link>)}
+          </nav>
+          <nav className="footer-col" aria-label="About">
+            <h3>Publication</h3>
             <Link to="/about">About</Link>
             <Link to="/contact">Contact</Link>
-          </div>
-
-          <div className="footer-col">
-            <h3>Categories</h3>
-            {categories.map((category) => <Link key={category.slug} to={`/category/${category.slug}`}>{category.name}</Link>)}
-          </div>
-
-          <div className="footer-col footer-source">
-            <span className="eyebrow">Get in touch</span>
-            <h3>Have a question?</h3>
-            <p>Ask about an article, suggest a topic or send a correction — we read every message.</p>
-            <Link className="footer-arrow-link" to="/contact">Contact us <ArrowUpRight size={16} /></Link>
-          </div>
+          </nav>
         </div>
 
         <div className="footer-bottom">
